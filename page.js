@@ -22,6 +22,37 @@ const wait = (ms) => new Promise((done) => setTimeout(done, still ? 0 : ms));
   }
 }
 
+/* The film about it: nothing is loaded before somebody presses play, and it rests when it is out of sight. */
+{
+  const screen = $(".show .screen"), film = $("video", screen), button = $(".play", screen);
+  const idle = (on) => { film.controls = !on; button.hidden = !on; };
+  const start = () => film.play().catch(() => idle(false));
+  const large = () => document.fullscreenElement === film || document.pictureInPictureElement === film || film.webkitDisplayingFullscreen;
+  idle(true);
+  button.addEventListener("click", start);
+  film.addEventListener("click", () => { if (!button.hidden) start(); });
+  film.addEventListener("play", () => {
+    const held = document.activeElement === button;
+    idle(false);
+    if (held) film.focus({ preventScroll: true });
+  });
+  film.addEventListener("ended", () => {
+    if (document.fullscreenElement === film) document.exitFullscreen();
+    const held = document.activeElement === film;
+    $("span", button).textContent = "Play it again";
+    // It ends in the dark: back to the picture it began with.
+    film.load();
+    idle(true);
+    if (held) button.focus({ preventScroll: true });
+  });
+  $(".watch").addEventListener("click", (e) => {
+    e.preventDefault();
+    screen.scrollIntoView({ block: "start" });
+    start();
+  });
+  new IntersectionObserver(([hit]) => { if (hit.intersectionRatio < 0.2 && !large()) film.pause(); }, { threshold: 0.2 }).observe(film);
+}
+
 /* The bar wears the ground of the chapter under it. */
 {
   const bar = $(".bar"), chapters = all("[data-ground]");

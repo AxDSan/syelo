@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://axdsan.github.io/syelo/"><b>Website</b></a> &nbsp;·&nbsp;
+  <a href="https://axdsan.github.io/syelo/#film"><b>Watch the film</b></a> &nbsp;·&nbsp;
   <a href="https://axdsan.github.io/syelo/#try"><b>Try a sentence</b></a> &nbsp;·&nbsp;
   <a href="https://axdsan.github.io/syelo/#name"><b>Hear it say its name</b></a> &nbsp;·&nbsp;
   <a href="#questions"><b>Questions</b></a>
@@ -145,4 +146,4 @@ Plenty. But officially there is one limit, and it is the sky.
 
 <br>
 
-<sub>This repository holds the website of Syelo. The sky film and the pictures were generated with AI. The typeface is Google Sans Flex, under the [SIL Open Font License](assets/syelo-sans-OFL.txt). No licence is given for the rest.</sub>
+<sub>This repository holds the website of Syelo. The sky, the pictures, the film's music and the voice that gives its commands were generated with AI. The typeface is Google Sans Flex, under the [SIL Open Font License](assets/syelo-sans-OFL.txt). No licence is given for the rest.</sub>
