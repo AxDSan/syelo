@@ -181,7 +181,20 @@ section, footer { position: relative; padding-inline: var(--edge); }
 .asked dd { grid-column: 7 / 13; max-width: 62ch; }
 .asked dd + dd { margin-top: 14px; }
 
-/* 7. The pointer comes back */
+/* 7. How the name is said */
+.name-it { background: var(--sky); padding-block: clamp(96px, 8vw, 150px) clamp(96px, 9vw, 160px); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); row-gap: clamp(30px, 4vw, 64px); align-items: start; overflow: hidden; }
+.name-it h2 { grid-column: 1 / 13; font-size: calc((100vw - 2 * var(--edge)) / 3.93); line-height: .9; letter-spacing: -.045em; white-space: nowrap; margin-left: -.03em; }
+.name-it h2 span { display: inline-block; transform-origin: 50% 90%; }
+.name-it h2 .dash { margin-inline: .075em; }
+.name-it .sound { white-space: nowrap; }
+.name-it .hear { grid-column: 1 / 7; }
+.name-it .button { gap: 12px; }
+.name-it .means { grid-column: 7 / 13; display: grid; gap: 16px; max-width: 40ch; }
+.name-it.talks .one { animation: hop .42s var(--ease) .52s; }
+.name-it.talks .two { animation: hop .42s var(--ease) .78s; }
+@keyframes hop { 40% { transform: translateY(-9%) scale(1.03, 1.05); } }
+
+/* 8. The pointer comes back */
 .end { background: var(--star); min-height: 96svh; overflow: hidden; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: center; }
 .end .thing { grid-column: 1 / 7; position: relative; align-self: stretch; min-height: 78svh; }
 .end .thing img { position: absolute; max-width: none; width: 104%; left: -6%; top: 50%; translate: 0 -48%; will-change: transform; }
@@ -189,7 +202,7 @@ section, footer { position: relative; padding-inline: var(--edge); }
 .end h2 { font-size: var(--t-big); }
 .end .lead { margin: 30px 0 34px; max-width: 34ch; }
 
-/* 8. The name, built from the hours of the sky */
+/* 9. The name, built from the hours of the sky */
 footer { background: var(--night); color: var(--white); padding-block: clamp(80px, 8vw, 140px) 30px; }
 footer .blocks { display: grid; grid-template-columns: 1.02fr 1fr 1fr .56fr 1.06fr; gap: 4px; align-items: end; height: clamp(150px, 35vw, 560px); }
 footer .blocks svg { width: 100%; height: var(--h); background: var(--c); fill: var(--f); }
@@ -226,8 +239,9 @@ footer .foot p:last-child { margin-left: auto; font-size: var(--t-small); }
   .asked .top { min-height: 32svh; }
   .asked dl > div { padding-block: 34px 38px; row-gap: 12px; }
   .asked dt, .asked dd { grid-column: 1 / 13; }
+  .name-it .hear, .name-it .means { grid-column: 1 / 13; }
   .end { padding-top: 20px; }
-  .end .thing { grid-column: 1 / 13; min-height: 92vw; }
+  .end .thing { grid-column: 1 / 13; min-height: 112vw; }
   .end .thing img { width: 96%; left: -14%; top: 52%; translate: 0 -50%; }
   .end .words { grid-column: 1 / 13; padding: 10px 0 80px; }
   footer .foot p:last-child { margin-left: 0; }

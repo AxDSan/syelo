@@ -73,6 +73,15 @@ all(".wish").forEach((wish) => {
   wish.addEventListener("click", turn);
 });
 
+/* It says its own name, in the app's own voice, and the word hops along. */
+{
+  const place = $(".name-it"), button = $("button", place), said = new Audio();
+  said.preload = "none"; said.src = "assets/hello.mp3";
+  button.addEventListener("click", () => { said.currentTime = 0; said.play().catch(() => {}); });
+  said.addEventListener("playing", () => { place.classList.remove("talks"); void place.offsetWidth; place.classList.add("talks"); });
+  said.addEventListener("ended", () => { place.classList.remove("talks"); $("span", button).textContent = "Say it again"; });
+}
+
 /* The closing pointer drifts a little with the scroll. */
 if (!still) {
   const thing = $(".end .thing"), shape = $("img", thing);
