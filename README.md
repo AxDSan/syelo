@@ -16,7 +16,9 @@
 </p>
 
 > [!NOTE]
-> **Syelo is not released yet.** Its code is private for now, and this repository holds the website.
+> **Syelo is not released yet.** It is still under heavy development, and we don't want to release something mediocre. Linux comes first, more platforms will follow.
+>
+> The code is private for now, and this repository holds the website.
 > To hear when that changes, choose **Watch**, **Custom**, **Releases** at the top of this page.
 
 ## What it does
@@ -97,7 +99,7 @@ These are rules in the program. They do not depend on a model behaving.
 | **KDE Plasma on Wayland** | Built and used here, on Fedora |
 | **X11** | Works |
 | **GNOME and other desktops** | Not tested. Some parts are missing, such as its own pointer and moving windows about |
-| **Windows and macOS** | No |
+| **Windows and macOS** | Not yet. More platforms will follow |
 
 ## Questions
 
@@ -105,7 +107,7 @@ These are rules in the program. They do not depend on a model behaving.
 <summary><b>Can I use it today?</b></summary>
 <br>
 
-Not yet. You can [try a few sentences](https://axdsan.github.io/syelo/#try) on the website, on a drawn desktop.
+Not yet, it is still under heavy development. You can [try a few sentences](https://axdsan.github.io/syelo/#try) on the website, on a drawn desktop.
 </details>
 
 <details>

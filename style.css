@@ -65,6 +65,7 @@ section, footer { position: relative; padding-inline: var(--edge); }
 .hero .words { position: relative; width: min(56%, 900px); }
 .hero .lead { margin: clamp(26px, 3vw, 44px) 0 clamp(26px, 2.6vw, 38px); max-width: 32ch; }
 .hero .acts { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.hero .soon { margin-top: clamp(20px, 2vw, 30px); max-width: 44ch; font-size: var(--t-text); text-wrap: balance; }
 .hero .acts a:not(.button) { font-weight: 600; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 
 /* A window about as high as it is wide: the film under the words, as on a phone. */
@@ -228,7 +229,7 @@ footer .foot p:last-child { margin-left: auto; font-size: var(--t-small); }
 
 @media (max-width: 900px) {
   .bar nav { display: none; }
-  .hero { justify-content: start; padding-bottom: 0; background: #053C7B; }
+  .hero { justify-content: start; padding-bottom: 0; background: #053C7B; min-height: max(100svh, calc(62svh + 385px)); } /* the cloud stays below the words */
   .hero .film { inset: auto 0 0; height: 62svh; }
   .hero .film > * { object-position: 79% 50%; }
   .hero .words { width: 100%; padding-top: 22px; }
@@ -265,6 +266,11 @@ footer .foot p:last-child { margin-left: auto; font-size: var(--t-small); }
 @media (max-width: 560px) {
   .bar { --head: 68px; }
   .bar .button { min-height: 44px; padding: 0 18px; }
+}
+@media (max-width: 345px) {
+  .bar .button { padding: 0 14px; font-size: 16px; white-space: nowrap; }
+  .hero h1 { font-size: 43px; }
+  .hero { min-height: calc(62svh + 430px); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
