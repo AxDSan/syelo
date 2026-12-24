@@ -23,6 +23,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
+.trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { font-family: "Syelo Sans", system-ui, sans-serif; font-size: var(--t-text); line-height: 1.5; font-optical-sizing: auto; color: var(--night); background: var(--night); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img, video, svg { display: block; max-width: 100%; height: auto; }
@@ -82,15 +83,15 @@ section, footer { position: relative; padding-inline: var(--edge); }
 .try .say button:hover { background: #C6DDF6; }
 .try .say button:active { transform: scale(.985); }
 .try .say button[aria-pressed="true"] { background: var(--cobalt); color: var(--white); }
-.desk { grid-column: 5 / 13; container-type: inline-size; border-radius: 22px; overflow: hidden; position: relative; aspect-ratio: 16 / 10.4; background: #2B74B8 url("assets/sky-first.webp") 70% 50% / cover; font-size: 16px; user-select: none; }
+.desk { grid-column: 5 / 13; align-self: start; width: 100%; container-type: inline-size; border-radius: 22px; overflow: hidden; position: relative; aspect-ratio: 16 / 10.4; background: #2B74B8 url("assets/sky-first.webp") 70% 50% / cover; font-size: 16px; user-select: none; }
 .desk > * { position: absolute; }
-.desk .pill { z-index: 6; left: 50%; top: 2.4cqw; translate: -50% 0; min-width: 24cqw; max-width: 80cqw; height: 5.2cqw; min-height: 32px; padding: 0 2.2cqw 0 1cqw; border-radius: 99px; background: #0A0F1E; color: #fff; display: flex; align-items: center; gap: 1.1cqw; font-size: max(13px, 1.75cqw); font-weight: 500; white-space: nowrap; }
-.desk .drop { flex: none; width: 3.4cqw; min-width: 20px; aspect-ratio: 1; border-radius: 50%; background: var(--star); }
-.desk.hears .drop { animation: drop .7s ease-in-out infinite alternate; }
-@keyframes drop { to { border-radius: 58% 42% 46% 54% / 44% 58% 42% 56%; scale: 1.14 .92; } }
+/* The app's own pill (pill.css), at the size this desktop has: page.js sets --k. */
+.desk .own { z-index: 6; left: 50%; top: 5px; width: 420px; height: 96px; transform-origin: 50% 0; transform: translateX(-50%) scale(var(--k, .8)); }
+.desk .own .pill::before { backdrop-filter: blur(12px) saturate(1.25); } /* taste-skill-ignore: the product's own glass, inside the small desktop */
+.desk .own .pill-icon { text-align: center; }
 .desk .window { background: #fff; border-radius: 1.3cqw; overflow: hidden; box-shadow: 0 1.6cqw 4cqw rgb(4 20 60 / .34); transition: opacity .28s, transform .38s var(--ease); transform-origin: 40% 130%; } /* taste-skill-ignore: a window of the small desktop floats */
-.desk .away { opacity: 0; transform: translateY(16cqw) scale(.5); visibility: hidden; transition: opacity .24s, transform .34s var(--ease), visibility 0s .34s; }
-.desk .browser { left: 5cqw; top: 10.6cqw; width: 58cqw; height: 43cqw; }
+.desk .window.away { opacity: 0; transform: translateY(16cqw) scale(.5); visibility: hidden; transition: opacity .24s, transform .34s var(--ease), visibility 0s .34s; }
+.desk .browser { left: 5cqw; top: 12.6cqw; width: 58cqw; height: 42cqw; }
 .desk .browser header { height: 4.6cqw; display: flex; align-items: center; gap: 1.2cqw; padding: 0 1.4cqw; background: #E7EDF5; }
 .desk .browser header i { width: 1.25cqw; height: 1.25cqw; border-radius: 50%; background: #A7B7CC; }
 .desk .browser header span { flex: 1; margin-left: .8cqw; height: 2.9cqw; border-radius: 99px; background: #fff; padding: 0 1.4cqw; display: flex; align-items: center; font-size: max(9px, 1.35cqw); color: #44536D; }
@@ -113,21 +114,20 @@ section, footer { position: relative; padding-inline: var(--edge); }
 .desk .ink path.fill { fill: rgb(255 201 60 / .3); }
 .desk .sparks { inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
 .desk .pointer { z-index: 8; left: 0; top: 0; width: 4.7cqw; min-width: 24px; will-change: transform; pointer-events: none; }
-.desk .deed { z-index: 8; left: 0; top: 0; padding: .5cqw 1.3cqw; border-radius: 99px; background: #0A0F1E; color: #fff; font-size: max(11px, 1.45cqw); font-weight: 500; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.desk .deed { z-index: 8; left: 0; top: 0; padding: .5cqw 1.3cqw; border-radius: 99px; background: #0E1118F0; color: #F4F8FF; font-size: max(11px, 1.45cqw); font-weight: 500; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .desk .deed.on { opacity: 1; }
 
 /* On a phone the small desktop is taller and its windows are larger. */
 @media (max-width: 620px) {
-  .desk { aspect-ratio: 1 / 1.08; }
-  .desk .browser { left: 4cqw; top: 14cqw; width: 84cqw; height: 66cqw; }
+  .desk { aspect-ratio: 1 / 1.2; }
+  .desk .browser { left: 4cqw; top: 26cqw; width: 88cqw; height: 71cqw; }
   .desk article { padding: 4cqw; }
   .desk article strong { font-size: 5.6cqw; }
   .desk article p { font-size: 3.35cqw; line-height: 1.5; margin-bottom: 1.8cqw; }
-  .desk .notes { left: 30cqw; top: 46cqw; width: 65cqw; height: 44cqw; padding: 4cqw; }
+  .desk .notes { left: 30cqw; top: 56cqw; width: 65cqw; height: 44cqw; padding: 4cqw; }
   .desk .notes b, .desk .notes p, .desk .notes .post { font-size: 3.35cqw; }
   .desk .browser header { height: 7cqw; } .desk .browser header span { height: 4.8cqw; font-size: 2.9cqw; } .desk .browser header i { width: 2cqw; height: 2cqw; }
   .desk .pointer { width: 8cqw; } .desk .deed { font-size: 3.1cqw; padding: 1cqw 2.6cqw; }
-  .desk .pill { height: 8.4cqw; padding-left: 1.6cqw; padding-right: 3.6cqw; gap: 2cqw; font-size: 3.6cqw; }
   .desk .dock i { width: 8cqw; border-radius: 1.8cqw; } .desk .dock { padding: 1.2cqw; border-radius: 2.6cqw; }
 }
 

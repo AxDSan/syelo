@@ -87,11 +87,11 @@ if (!still) {
 /* The small desktop. It does what the sentence says, the way Syelo does: one move at a time,
    and nothing is sent before "send it". */
 {
-  const desk = $(".desk"), pointer = $(".pointer", desk), deed = $(".deed", desk), heard = $(".heard", desk);
+  const desk = $(".desk"), pointer = $(".pointer", desk), deed = $(".deed", desk);
   const browser = $(".browser", desk), notes = $(".notes", desk), ink = $(".ink", desk), sky = $(".sparks", desk);
-  const said = all("[data-say]"), told = $("#told"), brush = sky.getContext("2d");
+  const said = all("[data-say]"), told = $("#told");
   const at = { x: 0, y: 0 }, marks = {};
-  let turn = 0, sparks = [], painting = false;
+  let turn = 0;
   const DRAFT = "A cloud a kilometre across holds 500 tonnes of water. It stays up because the air under it rises faster than its droplets fall.";
 
   const spot = (what, fx = 0.5, fy = 0.5) => {
@@ -100,62 +100,78 @@ if (!still) {
   };
   const place = () => {
     pointer.style.transform = `translate(${at.x}px, ${at.y}px)`;
-    const right = at.x > desk.clientWidth * 0.76;
-    deed.style.transform = `translate(${at.x + (right ? -deed.offsetWidth - 6 : pointer.offsetWidth * 0.8)}px, ${at.y + pointer.offsetHeight + 4}px)`;
+    const room = desk.clientWidth - deed.offsetWidth - 10;
+    deed.style.transform = `translate(${Math.max(10, Math.min(room, at.x + pointer.offsetWidth * 0.8))}px, ${at.y + pointer.offsetHeight + 4}px)`;
   };
 
-  /* Yellow stars with four points, falling behind the pointer. */
-  const paint = (now) => {
-    const w = desk.clientWidth, h = desk.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
-    if (sky.width !== Math.round(w * d)) { sky.width = Math.round(w * d); sky.height = Math.round(h * d); }
-    brush.setTransform(d, 0, 0, d, 0, 0);
-    brush.clearRect(0, 0, w, h);
-    sparks = sparks.filter((s) => now - s.born < s.life);
-    for (const s of sparks) {
-      const t = (now - s.born) / s.life, r = s.size * (1 - t) * (0.75 + 0.25 * Math.sin(t * 14 + s.turn));
-      const x = s.x + s.dx * t, y = s.y + s.dy * t + 10 * t * t;
-      brush.globalAlpha = Math.min(1, (1 - t) * 1.6);
-      brush.fillStyle = "#FFC93C";
-      brush.beginPath();
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2, b = a + Math.PI / 4;
-        brush.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-        brush.quadraticCurveTo(x, y, x + Math.cos(a + Math.PI / 2) * r, y + Math.sin(a + Math.PI / 2) * r);
-      }
-      brush.fill();
-    }
-    brush.globalAlpha = 1;
-    painting = sparks.length > 0;
-    if (painting) requestAnimationFrame(paint);
+  /* The app's own pill, driven by the app's own drop of liquid (drop.js): what it hears moves it. */
+  const pill = $(".pill", desk), copy = $(".pill-copy", pill), orb = $(".orb", pill), face = $(".orb-drop", pill), drop = new Drop();
+  let voice = null, deaf = false, seenNow = false, before = 0, next = 0, turning = false;
+  const swap = (line, words) => {
+    if (line.dataset.shown === words) return;
+    line.dataset.shown = words;
+    if (still || !line.textContent) { line.textContent = words; return; }
+    line.classList.add("swapping");
+    clearTimeout(line.timer);
+    line.timer = setTimeout(() => { line.textContent = line.dataset.shown; line.classList.remove("swapping"); }, 90);
   };
-  const spark = (x, y, much = 1) => {
-    if (still) return;
-    const unit = desk.clientWidth / 100;
-    for (let i = 0; i < much; i++) sparks.push({ x: x + (Math.random() - 0.3) * unit * 2, y: y + (Math.random() - 0.3) * unit * 2, dx: (Math.random() - 0.3) * unit * 3, dy: Math.random() * unit * 3, size: unit * (0.5 + Math.random() * 1.1), turn: Math.random() * 6, life: 520 + Math.random() * 520, born: performance.now() });
-    if (!painting) { painting = true; requestAnimationFrame(paint); }
+  /* What is being done, what is said about it, and which of its states it is in. */
+  const tell = (label, sub = "", state = "listening") => {
+    pill.dataset.state = state;
+    swap($(".pill-label", pill), label); swap($(".pill-sub", pill), sub);
+    copy.classList.toggle("single", !sub);
+    $(".stop", pill).hidden = state !== "working";
   };
+  const beat = (now) => {
+    if (!seenNow || document.hidden) { turning = false; return; }
+    requestAnimationFrame(beat);
+    const dt = Math.min(0.05, (now - before) / 1000); before = now;
+    // Syllables, a little uneven, as long as somebody speaks.
+    if (voice && now > next) { next = now + 90 + 120 * Math.random(); drop.hear(0.35 + 0.6 * Math.random(), voice === "user" ? 0.1 + 0.5 * Math.random() : 0.15 + 0.3 * Math.random()); }
+    drop.step(dt, pill.dataset.state === "working" ? 0.05 : 0.026);
+    orb.style.setProperty("--light", drop.level.toFixed(2));
+    show();
+  };
+  const show = () => {
+    const wide = Math.round(50 * size() * Math.min(devicePixelRatio || 1, 2) * 1.25), brush = face.getContext("2d");
+    if (face.width !== wide) face.width = face.height = wide;
+    brush.setTransform(wide / 50, 0, 0, wide / 50, 0, 0);
+    drop.draw(brush, 50, 10.5, 1);
+  };
+  const size = () => Math.min((desk.clientWidth - 12) / 420, Math.max(0.76, Math.min(1.15, desk.clientWidth / 920)));
+  new IntersectionObserver(([hit]) => {
+    seenNow = hit.isIntersecting;
+    if (seenNow && !turning && !still) { turning = true; before = performance.now(); requestAnimationFrame(beat); }
+  }).observe(desk);
+  $(".mute", pill).addEventListener("click", () => {
+    turn++; deaf = !deaf; voice = null; name(""); said.forEach((b) => b.setAttribute("aria-pressed", "false"));
+    pill.classList.toggle("away", deaf);
+    $(".mute", pill).textContent = deaf ? "Listen" : "Mute"; $(".mute", pill).setAttribute("aria-pressed", String(deaf));
+    deaf ? tell("Not listening", "Press Listen, or pick a sentence") : tell("Listening");
+  });
+  $(".stop", pill).addEventListener("click", () => { turn++; voice = null; name(""); said.forEach((b) => b.setAttribute("aria-pressed", "false")); tell("Listening", "Stopped"); });
+
+  const stars = new Stars(sky);
 
   const glide = (to, mine) => new Promise((done) => {
     const from = { ...at }, far = Math.hypot(to.x - from.x, to.y - from.y);
     if (still || far < 2) { Object.assign(at, to); place(); return done(); }
     const time = 330 + far * 0.75, bend = Math.min(70, far * 0.16) * (to.x > from.x ? -1 : 1), start = performance.now();
-    let last = start;
     const step = (now) => {
       if (mine !== turn) return done();
       const t = Math.min(1, (now - start) / time), e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, arc = Math.sin(e * Math.PI) * bend;
       at.x = from.x + (to.x - from.x) * e - ((to.y - from.y) / far) * arc;
       at.y = from.y + (to.y - from.y) * e + ((to.x - from.x) / far) * arc;
       place();
-      if (now - last > 26) { spark(at.x + pointer.offsetWidth * 0.7, at.y + pointer.offsetHeight * 0.85); last = now; }
+      trail();
       t < 1 ? requestAnimationFrame(step) : done();
     };
     requestAnimationFrame(step);
   });
-  const name = (words) => { deed.textContent = words; deed.classList.toggle("on", !!words); place(); };
+  const name = (words) => { if (words) deed.textContent = words; deed.classList.toggle("on", !!words); place(); };
   const press = async () => {
     if (still) return;
     pointer.animate([{ scale: 1 }, { scale: 0.82 }, { scale: 1 }], { duration: 240, easing: "ease-out" });
-    spark(at.x + 6, at.y + 6, 7);
     await wait(170);
   };
 
@@ -232,21 +248,30 @@ if (!still) {
     async clear() { wipe(); if (notes.dataset.state === "sent") notes.classList.add("away"); return "Clear."; },
   };
 
+  let quiet = 0;
   const say = async (key) => {
     const mine = ++turn, button = said.find((b) => b.dataset.say === key), words = button.textContent;
     said.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-    if (still) heard.textContent = words;
-    else {
-      desk.classList.add("hears"); heard.textContent = "";
-      for (const word of words.split(" ")) { if (mine !== turn) return; heard.textContent += (heard.textContent ? " " : "") + word; await wait(105); }
-    }
+    if (deaf) { deaf = false; pill.classList.remove("away"); $(".mute", pill).textContent = "Mute"; $(".mute", pill).setAttribute("aria-pressed", "false"); }
+    clearTimeout(quiet);
+    // It hears the first words, and is at work before the last one.
+    tell("Listening"); voice = "user";
+    await wait(Math.min(620, 150 * words.split(" ").length)); if (mine !== turn) return;
+    tell(words, "Working", "working");
+    setTimeout(() => { if (mine === turn && voice === "user") voice = null; }, 420);
     const answer = await acts[key](mine);
     if (mine !== turn) return;
-    name(""); desk.classList.remove("hears"); heard.textContent = answer; told.textContent = answer;
-    button.setAttribute("aria-pressed", "false");
+    name(""); told.textContent = answer; button.setAttribute("aria-pressed", "false");
+    // What it came to stays under "Listening" for a while.
+    tell("Listening", answer, "speaking"); voice = "own";
+    await wait(260 + answer.length * 42); if (mine !== turn) return;
+    voice = null; pill.dataset.state = "listening";
+    quiet = setTimeout(() => { if (mine === turn) tell("Listening"); }, 5000);
   };
 
-  const rest = () => { at.x = desk.clientWidth * 0.72; at.y = desk.clientHeight * 0.56; place(); };
+  // The trail comes from behind the arrow, not from its tip.
+  const trail = () => { stars.k = size(); stars.to(at.x + pointer.offsetWidth * 0.62, at.y + pointer.offsetHeight * 0.72); };
+  const rest = () => { at.x = desk.clientWidth * 0.72; at.y = desk.clientHeight * 0.56; place(); stars.lift(); desk.style.setProperty("--k", size()); show(); };
   rest();
   addEventListener("resize", () => { wipe(); rest(); });
   said.forEach((button) => button.addEventListener("click", () => say(button.dataset.say)));
@@ -258,4 +283,12 @@ if (!still) {
   }, { threshold: 0.45 });
   first.observe(desk);
   window.say = say;
+}
+
+/* The same stars follow the visitor's own mouse, all over the page. A finger leaves none. */
+if (!still) {
+  const stars = new Stars($(".trail"), 1.4);
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") stars.to(e.clientX + 9, e.clientY + 14); }, { passive: true });
+  document.documentElement.addEventListener("mouseleave", () => stars.lift());
+  addEventListener("blur", () => stars.lift());
 }
