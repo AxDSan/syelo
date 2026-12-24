@@ -58,13 +58,20 @@ section, footer { position: relative; padding-inline: var(--edge); }
 /* 1. The sky, and the clouds that gather in it */
 .hero { min-height: 100svh; color: var(--white); background: #053C7B; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding-block: var(--head) 40px; }
 .hero .film { position: absolute; inset: 0; }
-.hero .film > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 88% 50%; }
+.hero .film > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
 .hero .loop { opacity: 0; }
 .hero.settled .loop { opacity: 1; }
 .hero .words { position: relative; width: min(56%, 900px); }
 .hero .lead { margin: clamp(26px, 3vw, 44px) 0 clamp(26px, 2.6vw, 38px); max-width: 32ch; }
 .hero .acts { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
 .hero .acts a:not(.button) { font-weight: 600; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+
+/* A window about as high as it is wide: the film under the words, as on a phone. */
+@media (min-width: 901px) and (max-aspect-ratio: 5/4) {
+  .hero { justify-content: start; padding-top: calc(var(--head) + 22px); padding-bottom: 0; }
+  .hero .film { inset: auto 0 0; height: 62svh; }
+  .hero .film > * { object-position: 79% 50%; }
+}
 
 /* 2. A small desktop to talk to */
 .try { background: var(--cloud); padding-block: clamp(100px, 7.6vw, 150px) clamp(100px, 9vw, 170px); }
