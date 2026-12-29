@@ -6,6 +6,10 @@ you talk to your Linux desktop, and it does what you say.
 Syelo itself is not released yet, and its code is private for now. To hear when that changes,
 choose **Watch**, **Custom**, **Releases** at the top of this page.
 
+On [SkyBench](https://github.com/0xtigerclaw/skybench), which has an assistant fill in job
+applications from made-up CVs, it got two of three forms fully right on 29 December 2026, in 26
+seconds as a rule: [the runs](https://github.com/0xtigerclaw/skybench/pull/9), handed in by us and not yet repeated by anyone else.
+
 The page is plain HTML, CSS and JavaScript, with nothing to build. To see it on your computer:
 
 ```sh
